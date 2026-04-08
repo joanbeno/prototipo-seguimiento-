@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Seguimiento Académico — Prototipo Visual</title>
+<style>
+:root {
+  --azul: #000066;
+  --rojo: #D22630;
+  --azul-pastel: #B3B3E6;
+  --violeta-pastel: #C9B3E6;
+  --teal-pastel: #A3D4D4;
+  --verde-pastel: #A3C9A8;
+  --rojo-pastel: #F0A0A3;
+  --dorado-pastel: #F0D9A0;
+  --gris-claro: #F8F9FC;
+  --gris-borde: #E2E8F0;
+  --texto: #1A202C;
+  --texto-suave: #718096;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: Tahoma, sans-serif; background: var(--gris-claro); color: var(--texto); }
+
+/* NAV */
+.nav-proto {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--azul);
+  display: flex; align-items: center;
+  padding: 0 24px;
+  box-shadow: 0 2px 12px rgba(0,0,102,0.3);
+  gap: 0;
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 20px 10px 0;
+  border-right: 1px solid rgba(255,255,255,0.15);
+  margin-right: 16px;
+  flex-shrink: 0;
+}
+.nav-logo img {
+  width: 36px; height: 36px;
+  object-fit: contain;
+  background: white;
+  border-radius: 6px;
+  padding: 3px;
+}
+.nav-logo-text { color: white; font-size: 11px; font-weight: 700; line-height: 1.3; }
+.nav-logo-text span { display: block; opacity: 0.6; font-size: 9px; font-weight: 400; }
+.nav-tabs { display: flex; gap: 2px; }
+.nav-btn {
+  display: flex; align-items: center; gap: 7px;
+  padding: 14px 18px;
+  color: rgba(255,255,255,0.65);
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  cursor: pointer; border: none; background: none;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s; white-space: nowrap;
+  font-family: Tahoma, sans-serif;
+}
+.nav-btn:hover { color: white; }
+.nav-btn.active { color: white; border-bottom-color: var(--rojo); }
+.nav-btn svg { flex-shrink: 0; }
+.section { display: none; }
+.section.active { display: block; }
+
+/* PAGE STRUCTURE */
+.page { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+.page-header { text-align: center; margin-bottom: 40px; }
+.badge {
+  display: inline-block; background: var(--rojo); color: white;
+  font-size: 9px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1.5px; padding: 4px 12px; border-radius: 20px; margin-bottom: 12px;
+}
+.page-header h1 { font-size: 26px; color: var(--azul); font-weight: 800; margin-bottom: 8px; }
+.page-header p { color: var(--texto-suave); font-size: 13px; }
+
+.section-label {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--texto-suave);
+  margin-bottom: 14px; display: flex; align-items: center; gap: 10px;
+}
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--gris-borde); }
+
+/* FLOW DIAGRAM */
+.flow-grid {
+  display: grid;
+  grid-template-columns: 1fr 48px 1fr 48px 1fr;
+  gap: 0; align-items: start; margin-bottom: 40px;
+}
+.flow-col { display: flex; flex-direction: column; gap: 12px; }
+.flow-col-title {
+  text-align: center; font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1px;
+  margin-bottom: 6px; padding: 6px 12px; border-radius: 6px;
+}
+.fct-prof { background: rgba(0,0,102,0.08); color: var(--azul); }
+.fct-sys { background: rgba(210,38,48,0.08); color: var(--rojo); }
+.fct-est { background: rgba(163,212,212,0.3); color: #065f46; }
+
+.flow-arrow-col {
+  display: flex; align-items: flex-start; justify-content: center;
+  padding-top: 52px;
+}
+.flow-arrow-icon { opacity: 0.3; }
+
+.actor-card {
+  background: white; border-radius: 10px; padding: 16px;
+  box-shadow: 0 1px 6px rgba(0,0,102,0.07);
+  border: 1px solid var(--gris-borde);
+  position: relative;
+}
+.actor-card.c-prof { border-top: 3px solid var(--azul); }
+.actor-card.c-sys  { border-top: 3px solid var(--rojo); }
+.actor-card.c-est  { border-top: 3px solid var(--teal-pastel); }
+
+.step-pill {
+  position: absolute; top: -9px; right: 10px;
+  font-size: 8px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.5px; padding: 2px 8px; border-radius: 10px;
+}
+.sp-prof { background: var(--azul); color: white; }
+.sp-est  { background: var(--teal-pastel); color: #065f46; }
+
+.actor-icon-wrap {
+  width: 36px; height: 36px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 10px;
+}
+.ai-azul { background: rgba(0,0,102,0.08); }
+.ai-rojo { background: rgba(210,38,48,0.08); }
+.ai-teal { background: rgba(163,212,212,0.25); }
+
+.actor-title { font-size: 12px; font-weight: 700; color: var(--azul); margin-bottom: 4px; }
+.actor-sub   { font-size: 10px; color: var(--texto-suave); line-height: 1.5; }
+
+/* STACK GRID */
+.stack-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 12px; margin-bottom: 40px;
+}
+.stack-card {
+  background: white; border-radius: 10px; padding: 16px;
+  border: 1px solid var(--gris-borde);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+}
+.stack-lbl { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--texto-suave); margin-bottom: 5px; }
+.stack-name { font-size: 13px; font-weight: 700; color: var(--azul); margin-bottom: 4px; }
+.stack-detail { font-size: 10px; color: var(--texto-suave); line-height: 1.5; }
+.stack-cost { display: inline-block; margin-top: 8px; font-size: 9px; font-weight: 700; color: #15803d; background: #dcfce7; padding: 2px 8px; border-radius: 10px; }
+
+/* PHASES */
+.phases-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.phase-pill {
+  display: flex; align-items: center; gap: 8px;
+  background: white; border: 1px solid var(--gris-borde);
+  border-radius: 8px; padding: 10px 14px;
+  flex: 1; min-width: 130px;
+}
+.phase-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--azul); color: white;
+  font-size: 10px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.phase-pill.bloq .phase-num { background: var(--rojo); }
+.phase-text { font-size: 11px; font-weight: 600; color: var(--texto); line-height: 1.3; }
+.phase-sub  { font-size: 9px; color: var(--rojo); font-weight: 600; }
+
+/* ============================================================
+   HUB DEL PROFESOR
+============================================================ */
+.hub-header {
+  background: var(--azul); border-radius: 12px; padding: 20px 24px;
+  display: flex; align-items: center; gap: 16px; margin-bottom: 20px; color: white;
+}
+.hub-logo-wrap {
+  width: 48px; height: 48px; background: white; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; padding: 4px; flex-shrink: 0;
+}
+.hub-logo-wrap img { width: 100%; height: 100%; object-fit: contain; }
+.hub-header-text { flex: 1; }
+.hub-header h2 { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+.hub-header p  { font-size: 11px; opacity: 0.7; }
+.hub-header-right { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+.hub-user {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.12); border-radius: 20px; padding: 5px 12px 5px 5px;
+}
+.hub-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--azul-pastel); display: flex; align-items: center;
+  justify-content: center; font-size: 10px; font-weight: 700; color: var(--azul);
+}
+.hub-user-name { font-size: 11px; font-weight: 600; }
+.hub-btn {
+  display: flex; align-items: center; gap: 5px;
+  padding: 7px 14px; border-radius: 7px; font-size: 11px; font-weight: 700;
+  cursor: pointer; border: none; font-family: Tahoma, sans-serif;
+}
+.hub-btn.prim { background: var(--rojo); color: white; }
+.hub-btn.ghost { background: rgba(255,255,255,0.15); color: white; }
+
+/* KPIS */
+.kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 20px; }
+.kpi-card {
+  background: white; border-radius: 10px; padding: 14px 16px;
+  border: 1px solid var(--gris-borde); border-left: 4px solid var(--azul);
+}
+.kpi-card.k-ok    { border-left-color: #16a34a; }
+.kpi-card.k-crit  { border-left-color: var(--rojo); }
+.kpi-card.k-warn  { border-left-color: #d97706; }
+.kpi-lbl  { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: var(--texto-suave); font-weight: 700; margin-bottom: 5px; }
+.kpi-val  { font-size: 24px; font-weight: 800; color: var(--azul); line-height: 1; }
+.kpi-card.k-ok .kpi-val   { color: #16a34a; }
+.kpi-card.k-crit .kpi-val { color: var(--rojo); }
+.kpi-card.k-warn .kpi-val { color: #d97706; }
+.kpi-sub  { font-size: 10px; color: var(--texto-suave); margin-top: 3px; }
+
+/* ALERT BANNER */
+.alert-banner {
+  background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px;
+  padding: 12px 16px; display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px;
+}
+.alert-icon-wrap { flex-shrink: 0; margin-top: 1px; }
+.alert-title { font-size: 12px; font-weight: 700; color: #92400e; margin-bottom: 3px; }
+.alert-body  { font-size: 11px; color: #78350f; line-height: 1.5; }
+
+/* COURSE GRID */
+.course-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; margin-bottom: 20px; }
+.course-card { background: white; border-radius: 12px; border: 1px solid var(--gris-borde); overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+.course-hdr  { background: var(--azul); padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+.course-hdr.h2 { background: #1a1a6e; }
+.course-icon-wrap { width: 34px; height: 34px; border-radius: 8px; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.course-title-wrap { color: white; }
+.course-title-wrap h3 { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+.course-title-wrap p  { font-size: 10px; opacity: 0.7; }
+.course-body { padding: 14px 16px; }
+.prog-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.prog-lbl { font-size: 10px; color: var(--texto-suave); }
+.prog-val { font-size: 13px; font-weight: 700; color: var(--azul); }
+.prog-val.warn { color: #d97706; }
+.prog-track { background: #EEF0F5; border-radius: 99px; height: 5px; margin-bottom: 12px; }
+.prog-bar { height: 5px; border-radius: 99px; background: #16a34a; }
+.prog-bar.warn { background: #d97706; }
+.student-list { display: flex; flex-direction: column; gap: 6px; }
+.student-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 8px; border-radius: 7px; background: var(--gris-claro);
+  cursor: pointer; transition: background 0.15s;
+}
+.student-row:hover { background: #EEF0F5; }
+.s-avatar { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; flex-shrink: 0; }
+.sa1 { background: var(--azul-pastel); color: var(--azul); }
+.sa2 { background: var(--teal-pastel); color: #065f46; }
+.sa3 { background: var(--verde-pastel); color: #14532d; }
+.sa4 { background: var(--dorado-pastel); color: #78350f; }
+.s-info { flex: 1; min-width: 0; }
+.s-name   { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s-detail { font-size: 9px; color: var(--texto-suave); }
+.s-badges { display: flex; gap: 3px; }
+.sbg { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 8px; white-space: nowrap; }
+.sbg-ok   { background: #dcfce7; color: #15803d; }
+.sbg-warn { background: #fef3c7; color: #92400e; }
+.sbg-crit { background: #fee2e2; color: #991b1b; }
+.sbg-alrt { background: #fee2e2; color: #991b1b; }
+.course-footer { padding: 10px 16px; border-top: 1px solid var(--gris-borde); display: flex; gap: 6px; }
+.ca {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 700; color: var(--azul);
+  cursor: pointer; padding: 4px 9px; border-radius: 6px;
+  border: 1px solid var(--azul); background: none;
+  font-family: Tahoma, sans-serif; transition: all 0.15s;
+}
+.ca:hover { background: var(--azul); color: white; }
+.ca.danger { color: var(--rojo); border-color: var(--rojo); }
+.ca.danger:hover { background: var(--rojo); color: white; }
+
+/* ENTREGABLES PANEL */
+.ent-panel { background: white; border-radius: 12px; border: 1px solid var(--gris-borde); overflow: hidden; margin-bottom: 24px; }
+.ent-panel-hdr {
+  background: var(--gris-claro); padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--gris-borde);
+}
+.ent-panel-hdr h3 { font-size: 12px; font-weight: 700; color: var(--azul); }
+.ent-panel-hdr span { font-size: 10px; color: var(--texto-suave); }
+.ent-group { padding: 12px 16px; border-bottom: 1px solid var(--gris-borde); }
+.ent-group:last-child { border-bottom: none; }
+.ent-fase-lbl { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--texto-suave); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.fase-dot { width: 7px; height: 7px; border-radius: 50%; }
+.ent-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 9px; border-radius: 7px; margin-bottom: 5px;
+  border: 1px solid var(--gris-borde); cursor: pointer; transition: all 0.15s;
+}
+.ent-item.visto    { background: #f0fdf4; border-color: #bbf7d0; }
+.ent-item.nuevo    { background: #eff6ff; border-color: #bfdbfe; }
+.ent-item.modif    { background: #fff7ed; border-color: #fed7aa; }
+.ent-tipo { font-size: 10px; font-weight: 700; color: var(--azul); min-width: 90px; }
+.ent-link { font-size: 10px; color: #3b82f6; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ent-st   { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 8px; white-space: nowrap; }
+.est-v { background: #dcfce7; color: #15803d; }
+.est-n { background: #dbeafe; color: #1d4ed8; }
+.est-m { background: #fed7aa; color: #92400e; }
+.ent-fecha { font-size: 9px; color: var(--texto-suave); white-space: nowrap; }
+
+/* ============================================================
+   INFOGRAFÍA ESTUDIANTE
+============================================================ */
+.info-hero {
+  background: linear-gradient(135deg, var(--azul) 0%, #1a1a8c 100%);
+  border-radius: 14px; padding: 28px 32px; color: white;
+  text-align: center; margin-bottom: 32px;
+  display: flex; align-items: center; gap: 20px;
+}
+.info-hero-logo { width: 60px; height: 60px; background: white; border-radius: 10px; padding: 6px; flex-shrink: 0; }
+.info-hero-logo img { width: 100%; height: 100%; object-fit: contain; }
+.info-hero-text { text-align: left; }
+.info-hero h2 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+.info-hero p  { font-size: 12px; opacity: 0.8; line-height: 1.5; }
+
+.steps-wrap { position: relative; display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; margin-bottom: 32px; }
+.steps-wrap::before {
+  content: ''; position: absolute; top: 26px; left: 10%; right: 10%;
+  height: 2px; background: var(--azul-pastel); z-index: 0;
+}
+.step-card {
+  background: white; border-radius: 10px; padding: 14px 10px;
+  text-align: center; border: 1px solid var(--gris-borde); position: relative; z-index: 1;
+}
+.step-circle {
+  width: 40px; height: 40px; border-radius: 50%; background: var(--azul);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 10px; border: 3px solid white;
+  box-shadow: 0 0 0 2px var(--azul-pastel);
+}
+.step-title { font-size: 11px; font-weight: 700; color: var(--azul); margin-bottom: 4px; }
+.step-time  { font-size: 9px; color: var(--texto-suave); line-height: 1.4; }
+
+.rules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 28px; }
+.rules-card { background: white; border-radius: 10px; padding: 18px; border: 1px solid var(--gris-borde); }
+.rules-card h3 { font-size: 12px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 7px; }
+.rules-card.si h3 { color: #15803d; }
+.rules-card.no h3 { color: var(--rojo); }
+.rule-item { display: flex; align-items: flex-start; gap: 7px; font-size: 11px; margin-bottom: 9px; line-height: 1.4; }
+.rule-dot { width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+.rd-si { background: #dcfce7; color: #15803d; }
+.rd-no { background: #fee2e2; color: #991b1b; }
+
+.prof-sees { background: white; border-radius: 12px; border: 1px solid var(--gris-borde); padding: 20px; display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+.see-item { text-align: center; padding: 14px 10px; }
+.see-icon-wrap { width: 52px; height: 52px; border-radius: 12px; background: rgba(0,0,102,0.06); display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; }
+.see-title  { font-size: 12px; font-weight: 700; color: var(--azul); margin-bottom: 5px; }
+.see-detail { font-size: 10px; color: var(--texto-suave); line-height: 1.5; }
+
+/* FOOTER */
+.proto-footer { text-align: center; padding: 20px 24px; color: var(--texto-suave); font-size: 10px; border-top: 1px solid var(--gris-borde); margin-top: 40px; }
+.proto-footer strong { color: var(--azul); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav-proto">
+  <div class="nav-logo">
+    <img src="https://raw.githubusercontent.com/joanbeno/seguimiento-practica-unicauca/main/Logo_u.png" alt="Unicauca" onerror="this.style.display='none'">
+    <div class="nav-logo-text">
+      UNICAUCA
+      <span>Seguimiento Académico</span>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-btn active" onclick="show('diagrama',this)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Diagrama del Sistema
+    </button>
+    <button class="nav-btn" onclick="show('hub',this)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      Hub del Profesor
+    </button>
+    <button class="nav-btn" onclick="show('estudiante',this)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      Infografía Estudiante
+    </button>
+  </div>
+</nav>
+
+<!-- ============================================================
+     DIAGRAMA DEL SISTEMA
+============================================================ -->
+<div id="diagrama" class="section active">
+<div class="page">
+  <div class="page-header">
+    <div class="badge">Prototipo Visual — v1.0</div>
+    <h1>Sistema de Seguimiento Académico</h1>
+    <p>Cómo se conectan todos los componentes · Universidad del Cauca · 2026</p>
+  </div>
+
+  <div class="section-label">Flujo principal del sistema</div>
+  <div class="flow-grid" style="margin-bottom:36px;">
+
+    <!-- Col Profesor -->
+    <div class="flow-col">
+      <div class="flow-col-title fct-prof">Profesor</div>
+      <div class="actor-card c-prof">
+        <div class="step-pill sp-prof">Inicio</div>
+        <div class="actor-icon-wrap ai-azul">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000066" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div class="actor-title">Registra en el Hub</div>
+        <div class="actor-sub">Login @unicauca.edu.co · Google verifica identidad · Obtiene código único de profesor</div>
+      </div>
+      <div class="actor-card c-prof">
+        <div class="actor-icon-wrap ai-azul">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000066" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+        </div>
+        <div class="actor-title">Crea el curso</div>
+        <div class="actor-sub">Define materia, grupo, semestre · Comparte código con estudiantes via Classroom o correo</div>
+      </div>
+      <div class="actor-card c-prof">
+        <div class="actor-icon-wrap ai-azul">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000066" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <div class="actor-title">Monitorea en tiempo real</div>
+        <div class="actor-sub">Ve progreso de todos · Revisa entregables con estado leído/nuevo · Recibe alertas de cambios</div>
+      </div>
+      <div class="actor-card c-prof">
+        <div class="actor-icon-wrap ai-azul">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000066" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+        </div>
+        <div class="actor-title">Cierra el semestre</div>
+        <div class="actor-sub">Genera acta de cierre automática · Queda en su Drive · Curso archivado</div>
+      </div>
+    </div>
+
+    <!-- Flecha -->
+    <div class="flow-arrow-col">
+      <div class="flow-arrow-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000066" stroke-width="1.5" stroke-linecap="round"><path d="M17 7l-10 10M7 7h10v10"/></svg>
+      </div>
+    </div>
+
+    <!-- Col Sistema -->
+    <div class="flow-col">
+      <div class="flow-col-title fct-sys">Sistema Central</div>
+      <div class="actor-card c-sys">
+        <div class="actor-icon-wrap ai-rojo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D22630" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <div class="actor-title">Google OAuth</div>
+        <div class="actor-sub">Solo @unicauca.edu.co · Distingue profesor/estudiante · Token seguro por sesión</div>
+      </div>
+      <div class="actor-card c-sys">
+        <div class="actor-icon-wrap ai-rojo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D22630" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        </div>
+        <div class="actor-title">Sheet Maestro</div>
+        <div class="actor-sub">Base de datos central · Profesores, cursos, estudiantes · Auditoría centralizada</div>
+      </div>
+      <div class="actor-card c-sys">
+        <div class="actor-icon-wrap ai-rojo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D22630" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div class="actor-title">Apps Script Maestro</div>
+        <div class="actor-sub">API central · Valida tokens · Registra estudiantes · Detecta cambios · Coordina alertas</div>
+      </div>
+      <div class="actor-card c-sys">
+        <div class="actor-icon-wrap ai-rojo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D22630" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <div class="actor-title">Gmail Institucional</div>
+        <div class="actor-sub">Alertas agrupadas al final del día · Notificación de nuevo estudiante · Acta de cierre</div>
+      </div>
+    </div>
+
+    <!-- Flecha -->
+    <div class="flow-arrow-col">
+      <div class="flow-arrow-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#065f46" stroke-width="1.5" stroke-linecap="round"><path d="M17 7l-10 10M7 7h10v10"/></svg>
+      </div>
+    </div>
+
+    <!-- Col Estudiante -->
+    <div class="flow-col">
+      <div class="flow-col-title fct-est">Estudiante</div>
+      <div class="actor-card c-est">
+        <div class="step-pill sp-est">Paso 1</div>
+        <div class="actor-icon-wrap ai-teal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#065f46" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        </div>
+        <div class="actor-title">Genera su Sheet</div>
+        <div class="actor-sub">Ingresa código del profesor · Define fases y actividades · Sheet se crea directo en Drive</div>
+      </div>
+      <div class="actor-card c-est">
+        <div class="step-pill sp-est">Paso 2</div>
+        <div class="actor-icon-wrap ai-teal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#065f46" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </div>
+        <div class="actor-title">Instala el Apps Script</div>
+        <div class="actor-sub">Código ya viene en el Sheet · Ejecuta instalarTriggers() · Despliega Web App (5 pasos)</div>
+      </div>
+      <div class="actor-card c-est">
+        <div class="step-pill sp-est">Paso 3</div>
+        <div class="actor-icon-wrap ai-teal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#065f46" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        </div>
+        <div class="actor-title">Sube el Dashboard</div>
+        <div class="actor-sub">Sube index.html a GitHub Pages · Copia URL del Web App · Dashboard activo en minutos</div>
+      </div>
+      <div class="actor-card c-est">
+        <div class="step-pill sp-est">En curso</div>
+        <div class="actor-icon-wrap ai-teal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#065f46" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        </div>
+        <div class="actor-title">Registra entregables</div>
+        <div class="actor-sub">Selecciona actividad · Pega link · Timestamp sellado · Profesor alerta si hay cambios</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stack -->
+  <div class="section-label">Stack tecnológico — costo cero</div>
+  <div class="stack-grid">
+    <div class="stack-card">
+      <div class="stack-lbl">Frontend</div>
+      <div class="stack-name">GitHub Pages</div>
+      <div class="stack-detail">Hub, generador y dashboard individual. Archivos estáticos minificados y ofuscados.</div>
+      <div class="stack-cost">Gratis</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-lbl">Autenticación</div>
+      <div class="stack-name">Google OAuth 2.0</div>
+      <div class="stack-detail">Login institucional. Solo @unicauca.edu.co. Sin contraseñas adicionales.</div>
+      <div class="stack-cost">Gratis con Workspace</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-lbl">Base de datos</div>
+      <div class="stack-name">Google Sheets</div>
+      <div class="stack-detail">Sheet maestro central + Sheet individual por estudiante en su propio Drive.</div>
+      <div class="stack-cost">Gratis</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-lbl">Servidor / Lógica</div>
+      <div class="stack-name">Google Apps Script</div>
+      <div class="stack-detail">API central y Apps Script individual. Auditoría, alertas y exportación CSV.</div>
+      <div class="stack-cost">Gratis</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-lbl">Notificaciones</div>
+      <div class="stack-name">Gmail Institucional</div>
+      <div class="stack-detail">Alertas automáticas vía Apps Script. Resumen diario agrupado. Sin spam.</div>
+      <div class="stack-cost">Gratis con Workspace</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-lbl">Seguridad</div>
+      <div class="stack-name">Token + OAuth + Auditoría</div>
+      <div class="stack-detail">Token secreto por Sheet. Validación OAuth. Auditoría espejada en Sheet maestro.</div>
+      <div class="stack-cost">Sin costo adicional</div>
+    </div>
+  </div>
+
+  <!-- Fases -->
+  <div class="section-label">Orden de construcción</div>
+  <div class="phases-row">
+    <div class="phase-pill bloq">
+      <div class="phase-num">1</div>
+      <div class="phase-text">Sheet Maestro<div class="phase-sub">Bloqueante</div></div>
+    </div>
+    <div class="phase-pill">
+      <div class="phase-num">2</div>
+      <div class="phase-text">Plantilla Google Sheets</div>
+    </div>
+    <div class="phase-pill">
+      <div class="phase-num">3</div>
+      <div class="phase-text">Apps Script v3</div>
+    </div>
+    <div class="phase-pill">
+      <div class="phase-num">4</div>
+      <div class="phase-text">Dashboard dinámico</div>
+    </div>
+    <div class="phase-pill">
+      <div class="phase-num">5</div>
+      <div class="phase-text">Generador web</div>
+    </div>
+    <div class="phase-pill">
+      <div class="phase-num">6</div>
+      <div class="phase-text">Hub del profesor</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ============================================================
+     HUB DEL PROFESOR
+============================================================ -->
+<div id="hub" class="section">
+<div class="page">
+  <div class="page-header" style="margin-bottom:24px;">
+    <div class="badge">Mockup — Hub del Profesor</div>
+    <h1>Así se ve el Hub</h1>
+    <p>Vista completa de lo que ve el profesor al iniciar sesión</p>
+  </div>
+
+  <!-- Header -->
+  <div class="hub-header">
+    <div class="hub-logo-wrap">
+      <img src="https://raw.githubusercontent.com/joanbeno/seguimiento-practica-unicauca/main/Logo_u.png" alt="Unicauca" onerror="this.style.display='none'">
+    </div>
+    <div class="hub-header-text">
+      <h2>Sistema de Seguimiento Académico</h2>
+      <p>Universidad del Cauca · Semestre 2026-1</p>
+    </div>
+    <div class="hub-header-right">
+      <div class="hub-user">
+        <div class="hub-avatar">FG</div>
+        <span class="hub-user-name">PhD. Francisco González</span>
+      </div>
+      <button class="hub-btn prim">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Agregar curso
+      </button>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-lbl">Cursos activos</div>
+      <div class="kpi-val">3</div>
+      <div class="kpi-sub">Semestre 2026-1</div>
+    </div>
+    <div class="kpi-card k-ok">
+      <div class="kpi-lbl">Estudiantes registrados</div>
+      <div class="kpi-val">47</div>
+      <div class="kpi-sub">En todos los cursos</div>
+    </div>
+    <div class="kpi-card k-crit">
+      <div class="kpi-lbl">Alertas pendientes</div>
+      <div class="kpi-val">3</div>
+      <div class="kpi-sub">Entregables modificados</div>
+    </div>
+    <div class="kpi-card k-warn">
+      <div class="kpi-lbl">Promedio de progreso</div>
+      <div class="kpi-val">61%</div>
+      <div class="kpi-sub">Todos los cursos</div>
+    </div>
+  </div>
+
+  <!-- Alerta -->
+  <div class="alert-banner">
+    <div class="alert-icon-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#92400e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    </div>
+    <div>
+      <div class="alert-title">3 entregables fueron modificados en las últimas 24 horas</div>
+      <div class="alert-body">Estudiantes: María Torres (Diseño de Producción), Carlos Muñoz (Formulación de Proyectos). Los links anteriores están guardados en el sistema.</div>
+    </div>
+  </div>
+
+  <!-- Cursos -->
+  <div class="section-label">Semestre 2026-1 — Cursos activos</div>
+  <div class="course-grid">
+
+    <div class="course-card">
+      <div class="course-hdr">
+        <div class="course-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </div>
+        <div class="course-title-wrap">
+          <h3>Formulación de Proyectos Públicos</h3>
+          <p>Grupo 1 · Administración de Empresas · 3 créditos</p>
+        </div>
+      </div>
+      <div class="course-body">
+        <div class="prog-row">
+          <span class="prog-lbl">Progreso promedio del curso</span>
+          <span class="prog-val">68%</span>
+        </div>
+        <div class="prog-track"><div class="prog-bar" style="width:68%"></div></div>
+        <div class="student-list">
+          <div class="student-row">
+            <div class="s-avatar sa1">JB</div>
+            <div class="s-info">
+              <div class="s-name">Joan Benavides Orozco</div>
+              <div class="s-detail">Práctica Académica · Sem. 7</div>
+            </div>
+            <div class="s-badges">
+              <span class="sbg sbg-ok">100%</span>
+              <span class="sbg sbg-ok">En tiempo</span>
+            </div>
+          </div>
+          <div class="student-row">
+            <div class="s-avatar sa2">MT</div>
+            <div class="s-info">
+              <div class="s-name">María Torres Castaño</div>
+              <div class="s-detail">Grupal · 3 integrantes</div>
+            </div>
+            <div class="s-badges">
+              <span class="sbg sbg-warn">45%</span>
+              <span class="sbg sbg-alrt">Alerta</span>
+            </div>
+          </div>
+          <div class="student-row">
+            <div class="s-avatar sa3">CP</div>
+            <div class="s-info">
+              <div class="s-name">Carlos Pérez López</div>
+              <div class="s-detail">Individual · Sem. 5</div>
+            </div>
+            <div class="s-badges">
+              <span class="sbg sbg-ok">72%</span>
+              <span class="sbg sbg-ok">En tiempo</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="course-footer">
+        <button class="ca">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          Ver todos (18)
+        </button>
+        <button class="ca">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          Entregables
+        </button>
+        <button class="ca danger">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+          Cerrar semestre
+        </button>
+      </div>
+    </div>
+
+    <div class="course-card">
+      <div class="course-hdr h2">
+        <div class="course-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/></svg>
+        </div>
+        <div class="course-title-wrap">
+          <h3>Diseño de Producción</h3>
+          <p>Grupo 2 · Ingeniería Industrial · 4 créditos</p>
+        </div>
+      </div>
+      <div class="course-body">
+        <div class="prog-row">
+          <span class="prog-lbl">Progreso promedio del curso</span>
+          <span class="prog-val warn">41%</span>
+        </div>
+        <div class="prog-track"><div class="prog-bar warn" style="width:41%"></div></div>
+        <div class="student-list">
+          <div class="student-row">
+            <div class="s-avatar sa4">LR</div>
+            <div class="s-info">
+              <div class="s-name">Laura Ramírez</div>
+              <div class="s-detail">Grupal · 4 integrantes</div>
+            </div>
+            <div class="s-badges">
+              <span class="sbg sbg-warn">38%</span>
+              <span class="sbg sbg-warn">Retraso leve</span>
+            </div>
+          </div>
+          <div class="student-row">
+            <div class="s-avatar sa1">CM</div>
+            <div class="s-info">
+              <div class="s-name">Carlos Muñoz</div>
+              <div class="s-detail">Individual</div>
+            </div>
+            <div class="s-badges">
+              <span class="sbg sbg-crit">22%</span>
+              <span class="sbg sbg-alrt">Alerta</span>
+            </div>
+          </div>
+          <div class="student-row">
+            <div class="s-avatar sa3">AN</div>
+            <div class="s-info">
+              <div class="s-name">Ana Narváez</div>
+              <div class="s-detail">Individual</div>
+            </div>
+            <div class="s-badges">
+              <span class="sbg sbg-ok">65%</span>
+              <span class="sbg sbg-ok">En tiempo</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="course-footer">
+        <button class="ca">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          Ver todos (29)
+        </button>
+        <button class="ca">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          Entregables
+        </button>
+        <button class="ca danger">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+          Cerrar semestre
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel entregables -->
+  <div class="section-label">Panel de entregables — Joan Benavides Orozco</div>
+  <div class="ent-panel">
+    <div class="ent-panel-hdr">
+      <h3>Entregables registrados</h3>
+      <span>8 entregables · 2 nuevos desde tu última visita</span>
+    </div>
+    <div class="ent-group">
+      <div class="ent-fase-lbl">
+        <div class="fase-dot" style="background:var(--azul-pastel)"></div>
+        Fase 1 — Documentación de Herramientas IA
+      </div>
+      <div class="ent-item visto">
+        <span class="ent-tipo">Ficha Técnica</span>
+        <span class="ent-link">docs.google.com/spreadsheets/d/e/2PACX-1vSkuELV8WDJ...</span>
+        <span class="ent-st est-v">Revisado</span>
+        <span class="ent-fecha">Mar 2</span>
+      </div>
+      <div class="ent-item visto">
+        <span class="ent-tipo">Matriz Comparativa</span>
+        <span class="ent-link">docs.google.com/spreadsheets/d/e/2PACX-1vRcvmiba...</span>
+        <span class="ent-st est-v">Revisado</span>
+        <span class="ent-fecha">Mar 14</span>
+      </div>
+      <div class="ent-item nuevo">
+        <span class="ent-tipo">Sistema Maestro</span>
+        <span class="ent-link">docs.google.com/spreadsheets/d/e/2PACX-1vQEbN4hFq...</span>
+        <span class="ent-st est-n">Nuevo</span>
+        <span class="ent-fecha">Abr 1</span>
+      </div>
+    </div>
+    <div class="ent-group">
+      <div class="ent-fase-lbl">
+        <div class="fase-dot" style="background:var(--violeta-pastel)"></div>
+        Fase 2 — Diseño de Flujos de Trabajo
+      </div>
+      <div class="ent-item nuevo">
+        <span class="ent-tipo">Diagrama F2-01</span>
+        <span class="ent-link">drive.google.com/file/d/1-ZrKxRTXYjy7_m7SSM3gQ...</span>
+        <span class="ent-st est-n">Nuevo</span>
+        <span class="ent-fecha">Abr 5</span>
+      </div>
+      <div class="ent-item modif">
+        <span class="ent-tipo">Catálogo</span>
+        <span class="ent-link">docs.google.com/document/d/e/2PACX-1vQ_fceKlzp...</span>
+        <span class="ent-st est-m">Modificado</span>
+        <span class="ent-fecha">Abr 6</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ============================================================
+     INFOGRAFÍA ESTUDIANTE
+============================================================ -->
+<div id="estudiante" class="section">
+<div class="page" style="max-width:900px;">
+  <div class="page-header" style="margin-bottom:24px;">
+    <div class="badge">Infografía — Para el Estudiante</div>
+    <h1>Cómo empezar</h1>
+    <p>5 pasos para tener tu dashboard activo · Tiempo estimado: 20 minutos</p>
+  </div>
+
+  <div class="info-hero">
+    <div class="info-hero-logo">
+      <img src="https://raw.githubusercontent.com/joanbeno/seguimiento-practica-unicauca/main/Logo_u.png" alt="Unicauca" onerror="this.style.display='none'">
+    </div>
+    <div class="info-hero-text">
+      <h2>Tu cronograma. Tu seguimiento. Todo visible.</h2>
+      <p>Registra tu avance y comparte tus entregables con tu profesor sin correos ni capturas. Tu profesor ve todo en tiempo real desde su hub.</p>
+    </div>
+  </div>
+
+  <!-- 5 pasos -->
+  <div class="section-label">Los 5 pasos para empezar</div>
+  <div class="steps-wrap">
+    <div class="step-card">
+      <div class="step-circle">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+      </div>
+      <div class="step-title">Pide el código</div>
+      <div class="step-time">Solicítale el código único a tu profesor · 1 min</div>
+    </div>
+    <div class="step-card">
+      <div class="step-circle">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      </div>
+      <div class="step-title">Genera tu Sheet</div>
+      <div class="step-time">Entra al generador · Define tus fases · Clic en crear · 5 min</div>
+    </div>
+    <div class="step-card">
+      <div class="step-circle">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      </div>
+      <div class="step-title">Instala el script</div>
+      <div class="step-time">El código ya está en tu Sheet · Ejecuta una función · 3 min</div>
+    </div>
+    <div class="step-card">
+      <div class="step-circle">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+      </div>
+      <div class="step-title">Sube el dashboard</div>
+      <div class="step-time">Sube el archivo HTML a GitHub Pages · 5 min</div>
+    </div>
+    <div class="step-card">
+      <div class="step-circle">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </div>
+      <div class="step-title">¡Listo!</div>
+      <div class="step-time">Comparte el link con tu profesor · Ya puede verte</div>
+    </div>
+  </div>
+
+  <!-- Reglas -->
+  <div class="section-label">Reglas del sistema</div>
+  <div class="rules-grid">
+    <div class="rules-card si">
+      <h3>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Sí puedes hacer esto
+      </h3>
+      <div class="rule-item"><div class="rule-dot rd-si">✓</div>Actualizar tu progreso en cualquier momento desde el Sheet</div>
+      <div class="rule-item"><div class="rule-dot rd-si">✓</div>Agregar nuevos entregables cuando los tengas listos</div>
+      <div class="rule-item"><div class="rule-dot rd-si">✓</div>Escribir observaciones explicando retrasos o cambios</div>
+      <div class="rule-item"><div class="rule-dot rd-si">✓</div>Ver tu propio dashboard en cualquier dispositivo</div>
+      <div class="rule-item"><div class="rule-dot rd-si">✓</div>Corregir el link de un entregable — quedará registro del cambio</div>
+    </div>
+    <div class="rules-card no">
+      <h3>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D22630" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        Esto no está permitido
+      </h3>
+      <div class="rule-item"><div class="rule-dot rd-no">✗</div>Editar la hoja AUDITORIA — está protegida y el profesor tiene copia</div>
+      <div class="rule-item"><div class="rule-dot rd-no">✗</div>Cambiar fases o pesos después de sellar la configuración</div>
+      <div class="rule-item"><div class="rule-dot rd-no">✗</div>Borrar un entregable sin que quede registro — el sistema lo detecta</div>
+      <div class="rule-item"><div class="rule-dot rd-no">✗</div>Modificar la hoja seguimiento_practica directamente</div>
+      <div class="rule-item"><div class="rule-dot rd-no">✗</div>Compartir el link del Web App públicamente</div>
+    </div>
+  </div>
+
+  <!-- Qué ve el profesor -->
+  <div class="section-label">Qué ve tu profesor en tiempo real</div>
+  <div class="prof-sees">
+    <div class="see-item">
+      <div class="see-icon-wrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000066" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+      </div>
+      <div class="see-title">Tu progreso global</div>
+      <div class="see-detail">Porcentaje de avance ponderado vs lo esperado según tus fechas</div>
+    </div>
+    <div class="see-item">
+      <div class="see-icon-wrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000066" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+      </div>
+      <div class="see-title">Tus entregables</div>
+      <div class="see-detail">Todos los links organizados por fase con fecha y estado de revisión</div>
+    </div>
+    <div class="see-item">
+      <div class="see-icon-wrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000066" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </div>
+      <div class="see-title">Alertas de cambios</div>
+      <div class="see-detail">Si modificas un entregable ya registrado, tu profesor recibe una notificación automática</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="proto-footer">
+  Prototipo visual del sistema · <strong>Sistema de Seguimiento Académico Unicauca</strong> · Desarrollado por Joan Nicolas Benavides Orozco · Práctica Académica · Universidad del Cauca · 2026
+</div>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
